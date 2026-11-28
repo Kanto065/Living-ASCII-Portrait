@@ -1,37 +1,35 @@
 
-# Living ASCII Portrait
+# ✨ Living ASCII Portrait
 
-An interactive, animated ASCII portrait created using HTML, CSS, JavaScript, and the HTML Canvas API.
+An interactive, animated ASCII portrait built using HTML, CSS, and JavaScript. It transforms a portrait into a living digital artwork using ASCII characters, cinematic animations, and interactive visual effects.
 
-This project transforms a portrait into thousands of ASCII characters, bringing it to life through realistic animations, cinematic camera movements, and interactive cursor effects.
+This project brings a static portrait to life with flowing hair, animated eyes, cursor interactions, and a cinematic zoom effect.
 
-## ✨ Features
+## 🌌 Features
 
-- **ASCII Portrait Rendering** – Creates a detailed portrait using a dynamic ASCII character ramp.
-- **Animated Portrait Reveal** – Characters fall from top to bottom to gradually construct the portrait.
-- **Cinematic Zoom** – Smooth camera transition from the full portrait to a close-up of the face.
-- **Realistic Eye Animation** – Natural blinking, subtle eye movements, and cursor-based gaze tracking.
-- **Flowing Hair Animation** – Hair strands move naturally with a simulated breeze.
-- **Interactive Cursor Effects** – ASCII characters react to cursor movement with smooth displacement.
-- **Ripple Effects** – Expanding ASCII ripples appear when interacting with the canvas.
-- **Breathing Animation** – Subtle movements create a living portrait effect.
-- **Silver Glow & Shimmer** – Monochrome highlights add depth and visual detail.
-- **Responsive Design** – Automatically adapts to different screen sizes.
+- **ASCII Portrait Rendering** – Converts a portrait into an interactive ASCII character composition.
+- **Cinematic Reveal** – Characters gradually appear to reveal the complete portrait.
+- **Smooth Face Zoom** – A cinematic camera movement brings the face into focus.
+- **Animated Hair** – Flowing hair strands create a subtle sense of movement.
+- **Eye Animation** – Animated eyes with blinking and cursor-based gaze interactions.
+- **Mouse Interaction** – Cursor movement influences the portrait with displacement and ripple effects.
+- **Breathing Effect** – Subtle motion gives the portrait a living appearance.
+- **Glow and Shimmer** – Delicate visual effects add depth to the ASCII artwork.
+- **Responsive Design** – Canvas adjusts to different screen sizes.
 
 ## 🛠️ Tech Stack
 
 - HTML5
 - CSS3
-- JavaScript (Vanilla JS)
+- JavaScript
 - HTML Canvas API
-- Python
-- Pillow
-- NumPy
+- Python (optional, for generating ASCII portrait data)
+- Pillow and NumPy (Python dependencies for portrait generation)
 
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```text
-living-ascii-portrait/
+Living-ASCII-Portrait/
 │
 ├── index.html
 ├── styles.css
@@ -41,7 +39,19 @@ living-ascii-portrait/
 └── README.md
 ```
 
+### File Description
+
+| File | Description |
+|---|---|
+| `index.html` | Main HTML structure and canvas element |
+| `styles.css` | Full-screen layout and styling |
+| `portrait-data.js` | Generated ASCII portrait data |
+| `wallpaper.js` | Animation engine, rendering, and interactions |
+| `build_portrait_data.py` | Python script for generating portrait data |
+
 ## 🚀 Getting Started
+
+Follow these steps to run the project locally.
 
 ### 1. Clone the Repository
 
@@ -49,67 +59,68 @@ living-ascii-portrait/
 git clone YOUR_REPOSITORY_URL
 ```
 
-### 2. Navigate to the Project Directory
+### 2. Open the Project
+
+- Open Visual Studio Code.
+- Select **File → Open Folder**.
+- Choose the downloaded project folder.
+
+### 3. Install Live Server
+
+If you haven't already:
+
+- Open the Extensions section in VS Code.
+- Search for **Live Server**.
+- Install the extension.
+
+### 4. Run the Project
+
+- Open `index.html`.
+- Right-click inside the editor.
+- Select **Open with Live Server**.
+
+Your project will automatically open in your default browser.
+
+That's it! Your Living ASCII Portrait is ready to run. ✨
+
+## ⚙️ Regenerating the ASCII Portrait (Optional)
+
+The project includes a Python script that generates the portrait data used by the JavaScript animation.
+
+If you want to generate new portrait data, install the required dependencies:
 
 ```bash
-cd living-ascii-portrait
+python3 -m pip install Pillow numpy
 ```
 
-### 3. Run the Project
+Before running the script, update the image and output paths inside `build_portrait_data.py` to match your system.
 
-Start a local development server:
-
-```bash
-python3 -m http.server 8000
-```
-
-Open your browser and visit:
-
-```text
-http://localhost:8000
-```
-
-**Note:** Keep all project files in the same directory. The `portrait-data.js` file must load before `wallpaper.js`.
-
-## 🐍 Regenerating Portrait Data (Optional)
-
-The Python script generates the ASCII portrait data from a source image.
-
-Install the required dependencies:
-
-```bash
-pip install Pillow numpy
-```
-
-Update the image and output paths inside `build_portrait_data.py`, then execute:
+Then run:
 
 ```bash
 python3 build_portrait_data.py
 ```
 
-This generates the `portrait-data.js` file used by the animation.
+This generates the updated `portrait-data.js` file.
 
-## ⚙️ Customization
+**Note:** Python is only required for regenerating portrait data. You don't need it to run the existing project through Live Server.
 
-You can customize the project by modifying:
+## 🎨 How It Works
 
-- **ASCII Density:** Change the character ramp and grid dimensions in `build_portrait_data.py`.
-- **Animation:** Adjust animation timing and movement in `wallpaper.js`.
-- **Appearance:** Modify background and canvas styling in `styles.css`.
-- **Portrait:** Use another source image and regenerate the portrait data.
+1. A portrait is processed into a grid of ASCII characters.
+2. The generated data stores character positions, brightness, and portrait-region information.
+3. JavaScript renders the characters on an HTML Canvas.
+4. Animation effects control the portrait reveal, camera movement, hair motion, and eye interactions.
+5. Mouse movement adds another layer of interactivity.
 
-## 💡 How It Works
+## 💡 Highlights
 
-1. A source portrait is processed using Python, Pillow, and NumPy.
-2. Image brightness is converted into different ASCII characters.
-3. Facial features and other regions are identified and stored as structured data.
-4. JavaScript renders the ASCII characters using HTML Canvas.
-5. Multiple animation systems bring the portrait to life through blinking, hair movement, breathing, cursor interaction, and cinematic zoom.
+This project explores how code can transform a static image into an interactive digital experience.
 
-## 🌟 Highlights
+Instead of simply displaying an image, it uses ASCII characters, animation, and real-time interactions to create something that feels alive.
 
-This project explores the creative possibilities of generative art and interactive animation, turning a static portrait into a dynamic digital experience using nothing but code.
+**Built with code, creativity, and a little bit of imagination.**
 
 ## 📜 License
 
-No license has been specified yet.
+No license has been specified for this project yet.
