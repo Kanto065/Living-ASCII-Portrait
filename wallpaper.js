@@ -68,6 +68,42 @@
     return v < lo ? lo : v > hi ? hi : v;
   }
 
+  // Hair wave for one zone -> HW = [waveX, waveY, crest]. Zones: 0 crown, 1 left cascade,
+  // 2 right cascade, 3 left shoulder strands, 4 right shoulder strands.
+  const HW = [0, 0, 0];
+  function hairWave(hz, by, hs, strandPhase, seedB, hw, elapsed, wind) {
+    if (hz === 0) {
+      // Crown hair: delicate anchored breeze sway
+      const w1 = Math.sin(by * 0.022 - elapsed * 1.45 + strandPhase);
+      HW[0] = w1 * 3.6 * hw * wind.gust;
+      HW[1] = Math.cos(by * 0.022 - elapsed * 1.45 + strandPhase) * 1.2 * hw;
+      HW[2] = w1;
+    } else if (hz === 1) {
+      // Long sweeping left cascade: rich traveling waves from top of head to ends
+      const w1 = Math.sin(by * 0.0175 - elapsed * 1.85 + strandPhase);
+      const w2 = Math.sin(by * 0.036  - elapsed * 2.95 + strandPhase * 1.65);
+      const w3 = Math.sin(by * 0.0105 - elapsed * 1.02 + hs * 0.42);
+      HW[0] = (w1 * 9.8 + w2 * 3.6 + w3 * 5.8 * wind.gust + wind.crossDraft * 3.2) * hw;
+      HW[1] = (Math.cos(by * 0.0175 - elapsed * 1.85 + strandPhase) * 2.5 + w2 * 1.1) * hw;
+      HW[2] = 0.65 * w1 + 0.35 * w2;
+    } else if (hz === 2) {
+      // Right cascade: independent frequency & breeze cadence
+      const w1 = Math.sin(by * 0.0195 - elapsed * 1.62 + strandPhase + 1.9);
+      const w2 = Math.sin(by * 0.039  - elapsed * 2.68 + strandPhase * 1.4);
+      HW[0] = (w1 * 7.2 + w2 * 2.9 + wind.crossDraft * 2.4) * hw * wind.gust;
+      HW[1] = Math.cos(by * 0.0195 - elapsed * 1.62 + strandPhase + 1.9) * 2.1 * hw;
+      HW[2] = 0.65 * w1 + 0.35 * w2;
+    } else {
+      // Shoulder-level strands: shorter wavelength and organic curl flutter
+      const dirSign = hz === 3 ? -1 : 1;
+      const w1 = Math.sin(by * 0.027 - elapsed * 2.28 + strandPhase * 1.25 + dirSign * 0.9);
+      const w2 = Math.cos(by * 0.048 - elapsed * 3.35 + seedB * 6.28);
+      HW[0] = (w1 * 6.6 + w2 * 2.6) * hw * wind.gust;
+      HW[1] = (Math.cos(by * 0.027 - elapsed * 2.28 + strandPhase) * 2.4) * hw;
+      HW[2] = 0.6 * w1 + 0.4 * w2;
+    }
+  }
+
   function smoothstep(edge0, edge1, x) {
     const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
     return t * t * (3 - 2 * t);
@@ -741,40 +777,27 @@
         const hz = hairZone[i];
         const strandPhase = hs * 0.78 + seedA[i] * 0.35;
 
-        let waveX = 0;
-        let waveY = 0;
-        let waveCrest = 0;
-
-        if (hz === 0) {
-          // Crown hair: delicate anchored breeze sway
-          const w1 = Math.sin(by * 0.022 - elapsed * 1.45 + strandPhase);
-          waveX = w1 * 3.6 * hw * wind.gust;
-          waveY = Math.cos(by * 0.022 - elapsed * 1.45 + strandPhase) * 1.2 * hw;
-          waveCrest = w1;
-        } else if (hz === 1) {
-          // Long sweeping left cascade: rich traveling waves from top of head to ends
-          const w1 = Math.sin(by * 0.0175 - elapsed * 1.85 + strandPhase);
-          const w2 = Math.sin(by * 0.036  - elapsed * 2.95 + strandPhase * 1.65);
-          const w3 = Math.sin(by * 0.0105 - elapsed * 1.02 + hs * 0.42);
-          waveX = (w1 * 9.8 + w2 * 3.6 + w3 * 5.8 * wind.gust + wind.crossDraft * 3.2) * hw;
-          waveY = (Math.cos(by * 0.0175 - elapsed * 1.85 + strandPhase) * 2.5 + w2 * 1.1) * hw;
-          waveCrest = 0.65 * w1 + 0.35 * w2;
-        } else if (hz === 2) {
-          // Right cascade: independent frequency & breeze cadence
-          const w1 = Math.sin(by * 0.0195 - elapsed * 1.62 + strandPhase + 1.9);
-          const w2 = Math.sin(by * 0.039  - elapsed * 2.68 + strandPhase * 1.4);
-          waveX = (w1 * 7.2 + w2 * 2.9 + wind.crossDraft * 2.4) * hw * wind.gust;
-          waveY = Math.cos(by * 0.0195 - elapsed * 1.62 + strandPhase + 1.9) * 2.1 * hw;
-          waveCrest = 0.65 * w1 + 0.35 * w2;
-        } else {
-          // Shoulder-level hair strands (hz === 3 left shoulder, hz === 4 right shoulder):
-          // Move independently with shorter wavelength and organic curl flutter
-          const dirSign = hz === 3 ? -1 : 1;
-          const w1 = Math.sin(by * 0.027 - elapsed * 2.28 + strandPhase * 1.25 + dirSign * 0.9);
-          const w2 = Math.cos(by * 0.048 - elapsed * 3.35 + seedB[i] * 6.28);
-          waveX = (w1 * 6.6 + w2 * 2.6) * hw * wind.gust;
-          waveY = (Math.cos(by * 0.027 - elapsed * 2.28 + strandPhase) * 2.4) * hw;
-          waveCrest = 0.6 * w1 + 0.4 * w2;
+        // Zones meet at hard lines (tools/build_portrait_data.py: left cascade/shoulder at y=350
+        // for x>340, right cascade/shoulder at y=300). Blend the two waves across a band there,
+        // otherwise each side moves differently and the hair tears along that row.
+        let mix = 0, other = -1;
+        if (hz === 1 || hz === 3) {
+          mix = smoothstep(305, 395, by) * smoothstep(300, 380, bx); // 0 = cascade, 1 = shoulder
+          other = hz === 1 ? 3 : 1;
+        } else if (hz === 2 || hz === 4) {
+          mix = smoothstep(255, 345, by);
+          other = hz === 2 ? 4 : 2;
+        }
+        hairWave(hz, by, hs, strandPhase, seedB[i], hw, elapsed, wind);
+        let waveX = HW[0], waveY = HW[1], waveCrest = HW[2];
+        if (other >= 0) {
+          const own = hz === 1 || hz === 2 ? 1 - mix : mix; // weight of this cell's own zone
+          if (own < 1) {
+            hairWave(other, by, hs, strandPhase, seedB[i], hw, elapsed, wind);
+            waveX = waveX * own + HW[0] * (1 - own);
+            waveY = waveY * own + HW[1] * (1 - own);
+            waveCrest = waveCrest * own + HW[2] * (1 - own);
+          }
         }
 
         px += waveX;
