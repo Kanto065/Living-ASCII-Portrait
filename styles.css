@@ -22,3 +22,45 @@ html, body {
   display: block;
   background-color: #000000;
 }
+
+#lyrics {
+  position: fixed;
+  left: 6vw;
+  bottom: 18vh;
+  max-width: 34vw;
+  font: 500 clamp(16px, 2.2vw, 30px)/1.6 "SF Mono", Menlo, Consolas, monospace;
+  color: #e8ecf2;
+  text-shadow: 0 0 12px rgba(220, 230, 255, 0.45);
+  pointer-events: none;
+}
+#lyrics .line { min-height: 1.6em; transition: opacity 1.2s, color 1.2s; }
+#lyrics .line.past { opacity: 0.45; }
+#lyrics .line.typing::after { content: "_"; animation: blink 0.8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#start {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  border: 0;
+  color: #cfd6e0;
+  font: 500 18px "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+#start .go, #start.ready .loading { display: none; }
+#start.ready .go { display: inline; }
+#start:focus-visible { outline: 1px solid #cfd6e0; outline-offset: -8px; }
+
+#yt-wrap {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  opacity: 0.25;
+  transition: opacity 0.3s;
+}
+#yt-wrap:hover { opacity: 1; }
+
+@media (max-width: 700px) {
+  #lyrics { left: 5vw; right: 5vw; max-width: none; bottom: 8vh; }
+}
