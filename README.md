@@ -124,3 +124,7 @@ Instead of simply displaying an image, it uses ASCII characters, animation, and 
 ## 📜 License
 
 No license has been specified for this project yet.
+
+## 🙏 Credits
+
+Based on [Living-ASCII-Portrait](https://github.com/mishratanya2311/Living-ASCII-Portrait) by mishratanya2311.

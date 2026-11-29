@@ -1,10 +1,17 @@
 import os, json, math
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 import numpy as np
 
-IMG_PATH = '/Users/tanyamishra/.gemini/antigravity/brain/3229e26a-3724-4c08-bfe8-8390b86ed4aa/.user_uploaded/media_1795105896878_1684594a.png'
-SCRATCH_DIR = '/Users/tanyamishra/.gemini/antigravity/brain/3229e26a-3724-4c08-bfe8-8390b86ed4aa/scratch'
-OUT_JS = '/Users/tanyamishra/.gemini/antigravity/scratch/living-ascii-portrait/portrait-data.js'
+HERE = os.path.dirname(os.path.abspath(__file__))
+IMG_PATH = os.path.join(HERE, '..', 'photo_no_bg.png')
+SCRATCH_DIR = os.path.join(HERE, '..', 'tools', 'preview')
+OUT_JS = os.path.join(HERE, '..', 'portrait-data.js')
+os.makedirs(SCRATCH_DIR, exist_ok=True)
+
+# Photo -> 1024x576 frame: crop head+shoulders, scale, place on the right (renderer expects subject at x>=285)
+CROP_X, CROP_Y, SCALE, OX = 160, 400, 0.95, 280
+def T(x, y):
+    return ((x - CROP_X) * SCALE + OX, (y - CROP_Y) * SCALE)
 
 COLS = 220
 ROWS = 92
@@ -51,43 +58,36 @@ def dist_to_poly_edges(x, y, poly):
             min_d = d
     return min_d
 
-# Polygons traced carefully from coord_grid.png & face_grid.png (1024x576)
-FACE_POLY = [
-    (610, 82), (656, 86), (685, 114), (702, 152), (708, 194),
-    (718, 240), (710, 290), (694, 332), (674, 358), (642, 366),
-    (615, 354), (588, 326), (566, 295), (540, 250), (534, 212),
-    (544, 174), (558, 134), (582, 98)
-]
+# Polygons traced in photo pixel coords (photo_no_bg.png, 960x1280), mapped into the frame by T
+def TP(poly): return [T(x, y) for x, y in poly]
 
-HAND_POLY = [
-    (524, 214), (542, 232), (558, 272), (590, 318), (632, 354),
-    (678, 362), (704, 398), (702, 452), (674, 512), (642, 576),
-    (476, 576), (502, 512), (544, 470), (562, 450), (526, 434),
-    (524, 398), (540, 366), (504, 336), (476, 296), (474, 256), (498, 222)
-]
+FACE_POLY = TP([
+    (380, 560), (420, 535), (480, 530), (540, 540), (580, 560), (600, 600),
+    (610, 650), (600, 720), (570, 780), (530, 810), (480, 815), (440, 795),
+    (410, 760), (392, 710), (385, 650)
+])
 
-LEFT_SHOULDER_POLY = [
-    (352, 576), (360, 502), (384, 454), (424, 424), (468, 426),
-    (492, 464), (512, 512), (484, 576)
-]
+HAND_POLY = TP([
+    (530, 690), (565, 630), (600, 620), (625, 640), (640, 700), (665, 760),
+    (700, 800), (712, 840), (745, 880), (790, 920), (790, 1010), (700, 1010),
+    (690, 920), (670, 880), (640, 860), (600, 830), (570, 800), (545, 770),
+    (550, 745), (530, 720)
+])
 
-RIGHT_SHOULDER_POLY = [
-    (800, 326), (852, 312), (918, 332), (976, 384), (1024, 465),
-    (1024, 576), (882, 576), (860, 495), (824, 422), (800, 362)
-]
+LEFT_SHOULDER_POLY = TP([(150, 1010), (180, 900), (260, 860), (330, 900), (420, 830), (520, 820), (560, 1010)])
+RIGHT_SHOULDER_POLY = TP([(560, 1010), (600, 830), (680, 760), (700, 690), (780, 700), (860, 820), (960, 1010)])
+CHEST_POLY = TP([(150, 1010), (960, 1010), (960, 1300), (150, 1300)])
 
-CHEST_POLY = [
-    (630, 576), (665, 498), (710, 500), (790, 498), (854, 520), (892, 576)
-]
+def TE(cx, cy, rx, ry, tilt):
+    x, y = T(cx, cy)
+    return {'cx': x, 'cy': y, 'rx': rx * SCALE, 'ry': ry * SCALE, 'tilt': tilt, 'iris_x': x, 'iris_y': y}
 
-# Eye definitions (almond apertures) from face_grid.png:
-# Viewer's LEFT eye: x: 548..616 (cx=582, rx=34), y: 196..223 (cy=210, ry=13.5), slight tilt
-EYE_L = {'cx': 582.0, 'cy': 210.0, 'rx': 33.5, 'ry': 14.0, 'tilt': -0.06, 'iris_x': 578.0, 'iris_y': 209.0}
-# Viewer's RIGHT eye: x: 654..708 (cx=681, rx=27), y: 189..217 (cy=203, ry=13.5), slight tilt
-EYE_R = {'cx': 681.0, 'cy': 203.0, 'rx': 27.5, 'ry': 14.0, 'tilt': -0.10, 'iris_x': 677.0, 'iris_y': 202.0}
+# Viewer's left eye ~ x 380..442, y 648..672; right eye ~ x 476..534, y 636..660
+EYE_L = TE(411, 661, 31, 13, -0.05)
+EYE_R = TE(505, 648, 30, 13, -0.10)
 
-# Bindi
-BINDI = {'cx': 642.0, 'cy': 168.0, 'rx': 5.5, 'ry': 9.5}
+# No bindi in this photo: park it off-frame
+BINDI = {'cx': -1000.0, 'cy': -1000.0, 'rx': 1.0, 'ry': 1.0}
 
 def eye_local_coords(x, y, eye):
     dx = x - eye['cx']
@@ -106,7 +106,25 @@ def eye_local_coords(x, y, eye):
         return (u, v / (max_v + 1e-6), max_v)
     return None
 
-img = Image.open(IMG_PATH).convert('L')
+_src = Image.open(IMG_PATH).convert('RGBA')
+_flat = Image.new('RGBA', _src.size, (0, 0, 0, 255)); _flat.alpha_composite(_src)
+_cw, _ch = int(W / SCALE + 1), int(H / SCALE + 1)
+_crop = _flat.crop((CROP_X, CROP_Y, CROP_X + _cw, CROP_Y + _ch)).resize((int(_cw * SCALE), int(_ch * SCALE)), Image.LANCZOS)
+FRAME = Image.new('RGB', (W, H), (0, 0, 0)); FRAME.paste(_crop.convert('RGB'), (OX, 0))
+# Dark hair / maroon dress on a pale face: equalize brightness over the subject only so all of it reads as ASCII
+_mask = Image.new('L', (W, H), 0); _mask.paste(_crop.split()[3], (OX, 0))
+_mask = _mask.point(lambda a: 255 if a > 128 else 0)
+_gray = FRAME.convert('L')
+_eq = ImageOps.equalize(_gray, mask=_mask)
+img = Image.composite(Image.blend(_gray, _eq, 0.3), _gray, _mask)
+# Face + hand keep their original tones (equalizing flattens their shading)
+_skin = Image.new('L', (W, H), 0); ImageDraw.Draw(_skin).polygon(FACE_POLY, fill=255); ImageDraw.Draw(_skin).polygon(HAND_POLY, fill=255)
+img = Image.composite(_gray, img, _skin)
+_skin_px = np.array(_gray, dtype=float)[np.array(_skin) > 0]
+SKIN_LO, SKIN_HI = np.percentile(_skin_px, 4), np.percentile(_skin_px, 99.5)
+EYE_SKIN_GAMMA = 0.75  # gamma right next to the eyes (<1 lifts lids/under-eyes)
+EYE_SOFT_OUTER = 2.4  # how far (in eye radii) that lift fades out
+SKIN_GAMMA = 1.6  # >1 deepens cheek/nose/jaw shadows; lower toward 1.0 for a flatter face
 smooth = img.filter(ImageFilter.GaussianBlur(radius=1.7))
 raw_arr = np.array(img, dtype=float)
 sm_arr = np.array(smooth, dtype=float)
@@ -115,7 +133,7 @@ sm_arr = np.array(smooth, dtype=float)
 RAMP = " .,:;-~=+*!?#%@08&$"
 
 cells = []
-mask_img = Image.open(IMG_PATH).convert('RGB')
+mask_img = FRAME.copy()
 mdraw = ImageDraw.Draw(mask_img)
 
 # Preview render
@@ -190,6 +208,13 @@ for r in range(ROWS):
             # Preserve the iconic crisp dark bindi!
             v = min(255.0, max(0.0, (raw_v - 18.0) * 0.9))
             threshold = 28.0
+        elif region in (R_FACE, R_HAND):
+            t = min(1.0, max(0.0, (raw_v - SKIN_LO) / (SKIN_HI - SKIN_LO)))
+            # Around the eyes, ease the shadow curve so lids/under-eyes don't read as dark circles
+            d_eye = min(math.hypot((cx - e['cx']) / e['rx'], (cy - e['cy']) / e['ry'] * 0.55) for e in (EYE_L, EYE_R))
+            w_eye = min(1.0, max(0.0, (EYE_SOFT_OUTER - d_eye) / (EYE_SOFT_OUTER - 1.0)))
+            v = 255.0 * t ** (SKIN_GAMMA + (EYE_SKIN_GAMMA - SKIN_GAMMA) * w_eye)
+            threshold = 6.0
         else:
             v = min(255.0, max(0.0, (raw_v - 6.0) * 1.32))
             threshold = 12.0
@@ -242,8 +267,11 @@ for r in range(ROWS):
             is_edge = 1 if sm_arr[y0:y1, ox0:ox1].mean() < 8.0 and cy > 45 else 0
             extra['edge'] = is_edge
 
-        idx = 0 if v < 10 else min(len(RAMP) - 1, max(1, int((v / 255.0) ** 0.90 * (len(RAMP) - 1))))
-        lum = int(min(255, 0 if v < 10 else (50 + v * 0.82)))
+        idx = 0 if v < (4 if region in (R_FACE, R_HAND) else 10) else min(len(RAMP) - 1, max(1, int((v / 255.0) ** 0.90 * (len(RAMP) - 1))))
+        if region in (R_FACE, R_HAND):
+            lum = int(min(255, 22 + v * 0.91))  # wider range than other regions = visible shadow depth
+        else:
+            lum = int(min(255, 0 if v < 10 else (50 + v * 0.82)))
 
         # Pack compactly: [c, r, idx, lum, region, hw_int(0..100), hs, hz, u_or_edge, v_or_0]
         if region in (R_EYE_L, R_EYE_R):
@@ -285,7 +313,7 @@ payload = {
     'srcW': W,
     'srcH': H,
     'ramp': RAMP,
-    'faceCenter': [622 / W, 222 / H],
+    'faceCenter': [T(470, 670)[0] / W, T(470, 670)[1] / H],
     'eyes': {
         'left': {'cx': EYE_L['cx'] / W, 'cy': EYE_L['cy'] / H, 'rx': EYE_L['rx'] / W, 'ry': EYE_L['ry'] / H},
         'right': {'cx': EYE_R['cx'] / W, 'cy': EYE_R['cy'] / H, 'rx': EYE_R['rx'] / W, 'ry': EYE_R['ry'] / H},
@@ -293,7 +321,7 @@ payload = {
     'cells': cells
 }
 
-with open(OUT_JS, 'w') as f:
+with open(OUT_JS, 'w', encoding='utf-8') as f:
     f.write('// Auto-generated from reference ASCII portrait (220x92 grid)\n')
     f.write('window.PORTRAIT_DATA = ')
     json.dump(payload, f, separators=(',', ':'))

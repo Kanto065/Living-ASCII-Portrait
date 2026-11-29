@@ -824,10 +824,10 @@
       if (elapsed >= tLock && charIdx > 0 && reg !== R_BINDI && reg !== R_EYE_L && reg !== R_EYE_R) {
         const flicker = Math.sin(elapsed * (1.8 + seedA[i] * 2.9) + seedB[i] * 62.8);
         // Subtle silver shimmer strongest on bright highlights
-        const hiWeight = lum > 155 ? 1.0 : 0.42;
+        const hiWeight = (lum > 155 ? 1.0 : 0.42) * (reg === R_FACE || reg === R_HAND ? 0.3 : 1);
         lum = clamp(lum + flicker * 11 * hiWeight, 22, 255);
-        // Occasional delicate 1-step ASCII glyph micro-shimmer on ~14% of highlight cells
-        if (seedC[i] > 0.86 && lum > 135 && flicker > 0.82) {
+        // Occasional delicate 1-step ASCII glyph micro-shimmer on ~14% of highlight cells (not on skin: keeps shading crisp)
+        if (reg !== R_FACE && reg !== R_HAND && seedC[i] > 0.86 && lum > 135 && flicker > 0.82) {
           charIdx = clamp(charIdx + (seedA[i] > 0.5 ? 1 : -1), 1, RAMP_LEN - 1);
         }
       }
@@ -840,8 +840,9 @@
       if (interactRamp > 0.01 && elapsed >= tLock) {
         // Region responsiveness: hair flows generously; core face/eyes stay gentle & recognizable
         const resp = reg === R_HAIR ? 1.72
-          : (reg === R_EYE_L || reg === R_EYE_R || reg === R_BINDI) ? 0.24
-          : reg === R_FACE ? 0.42
+          : (reg === R_EYE_L || reg === R_EYE_R || reg === R_BINDI) ? 0.06
+          : reg === R_FACE ? 0.12
+          : reg === R_HAND ? 0.3
           : 0.92;
 
         // 1) Localized smooth repulsion + soft directional wake around cursor
@@ -899,7 +900,7 @@
       let oy = curOffY[i] + vy * dt;
 
       // Safety clamp so face identity is never distorted
-      const maxDisp = reg === R_HAIR ? 34 : (reg === R_FACE || reg === R_EYE_L || reg === R_EYE_R || reg === R_BINDI) ? 7.5 : 20;
+      const maxDisp = reg === R_HAIR ? 34 : (reg === R_FACE || reg === R_EYE_L || reg === R_EYE_R || reg === R_BINDI) ? 2.5 : reg === R_HAND ? 6 : 20;
       const dMag = Math.hypot(ox, oy);
       if (dMag > maxDisp) {
         const s = maxDisp / dMag;
