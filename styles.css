@@ -44,8 +44,8 @@ html, body {
 
 #pp {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: calc(16px + env(safe-area-inset-right)); /* clear of notch / home bar */
+  bottom: calc(16px + env(safe-area-inset-bottom));
   width: 44px;
   height: 44px;
   background: rgba(0, 0, 0, 0.4);
@@ -58,7 +58,10 @@ html, body {
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* button centre sits at (100vw - 38px, 100vh - 38px); move it to the screen centre, scaled up */
-#pp.center { transform: translate(calc(38px - 50vw), calc(38px - 50vh)) scale(2.4); }
+#pp.center { transform: translate(calc(38px + env(safe-area-inset-right) - 50vw), calc(38px + env(safe-area-inset-bottom) - 50vh)) scale(2.4); }
+@supports (height: 1dvh) { /* phones: vh includes the hidden address bar, dvh is what is visible */
+  #pp.center { transform: translate(calc(38px + env(safe-area-inset-right) - 50vw), calc(38px + env(safe-area-inset-bottom) - 50dvh)) scale(2.4); }
+}
 #pp[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { #pp { transition: none; } }
 #pp:focus-visible { outline: 1px solid #cfd6e0; outline-offset: 3px; }
@@ -73,5 +76,5 @@ html, body {
 }
 
 @media (max-width: 700px) {
-  #lyrics { left: 4vw; right: 4vw; width: auto; top: 6vh; bottom: auto; font-size: 4px; }
+  #lyrics { left: 4vw; right: 4vw; width: auto; top: calc(6vh + env(safe-area-inset-top)); bottom: auto; font-size: 4px; }
 }

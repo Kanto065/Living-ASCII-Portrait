@@ -278,8 +278,11 @@
       // Target close-up framing: eyes, bindi, nose, smile, upper mehendi hand & flowing side hair
       const desiredCloseHeight = 325; // portrait units spanning crown-hair to chin/upper-hand
       const desiredCloseWidth  = 465; // portrait units spanning left waves to right waves
-      const closeScale = Math.min(vh / desiredCloseHeight, vw / desiredCloseWidth);
-      const targetScale = Math.max(this.baseScale * 1.48, Math.min(this.baseScale * 2.12, closeScale));
+      // Tall (phone) screens: width is the limit, so crop the outer hair waves and zoom further,
+      // otherwise the face stays small between big black bands.
+      const tall = vw / Math.max(1, vh) < 1;
+      const closeScale = Math.min(vh / desiredCloseHeight, vw / (tall ? 330 : desiredCloseWidth));
+      const targetScale = Math.max(this.baseScale * 1.48, Math.min(this.baseScale * (tall ? 2.6 : 2.12), closeScale));
 
       // Subtle living micro-breathing drift after zoom settles (never resets to black)
       const postZoom = smoothstep(ZOOM_END, ZOOM_END + 2.5, elapsed);
