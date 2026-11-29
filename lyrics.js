@@ -66,7 +66,9 @@
   }
   window.addEventListener('resize', measure);
 
-  // --- player (hidden), auto-start, play/pause button
+  // --- player (hidden) + play button
+  // Browsers block sound until the visitor taps, so the page opens on a single centred ▶.
+  // Tapping it starts the song with sound and the button shrinks into its corner as pause.
   // Hold the portrait at frame 0 until the song actually plays, so it assembles only once.
   window.__WALLPAPER__ && window.__WALLPAPER__.setElapsed(0);
   let player = null;
@@ -79,28 +81,29 @@
       videoId: VIDEO_ID,
       width: 200,
       height: 113,
-      playerVars: { start: Math.floor(SONG_START), autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
+      playerVars: { start: Math.floor(SONG_START), controls: 0, playsinline: 1, rel: 0 },
       events: {
-        onReady: () => { player.seekTo(SONG_START, true); player.playVideo(); pp.hidden = false; },
+        onReady: () => { pp.hidden = false; },
         onStateChange: (e) => {
           const playing = e.data === YT.PlayerState.PLAYING;
-          pp.textContent = playing ? '❚❚' : '▶';
-          pp.setAttribute('aria-label', playing ? 'Pause' : 'Play');
           if (playing && !started) {
             started = true;
             window.__WALLPAPER__ && window.__WALLPAPER__.clearElapsed(); // portrait in sync with song
           }
+          pp.textContent = playing ? '❚❚' : '▶';
+          pp.setAttribute('aria-label', playing ? 'Pause' : 'Play');
         },
       },
     });
   };
-  // Browsers block sound autoplay until the first user gesture: any tap/key then starts it.
-  const kick = () => { if (player && !started && player.playVideo) player.playVideo(); };
-  window.addEventListener('pointerdown', kick);
-  window.addEventListener('keydown', kick);
-  pp.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (!player || !started) return kick();
+  pp.addEventListener('click', () => {
+    if (!player) return;
+    if (pp.classList.contains('center')) {
+      pp.classList.remove('center'); // CSS transition flies it to the corner
+      player.seekTo(SONG_START, true);
+      player.playVideo();
+      return;
+    }
     player.getPlayerState() === YT.PlayerState.PLAYING ? player.pauseVideo() : player.playVideo();
   });
 

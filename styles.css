@@ -54,8 +54,13 @@ html, body {
   color: #cfd6e0;
   font: 500 14px "SF Mono", Menlo, Consolas, monospace;
   cursor: pointer;
+  /* fast shrink + fly from screen centre into this corner when .center is removed */
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* button centre sits at (100vw - 38px, 100vh - 38px); move it to the screen centre, scaled up */
+#pp.center { transform: translate(calc(38px - 50vw), calc(38px - 50vh)) scale(2.4); }
 #pp[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #pp { transition: none; } }
 #pp:focus-visible { outline: 1px solid #cfd6e0; outline-offset: 3px; }
 
 /* Player stays mounted (needed for audio) but invisible. */
