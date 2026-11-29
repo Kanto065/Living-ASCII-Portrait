@@ -46,6 +46,7 @@
   const glowCtx = glowCanvas.getContext('2d', { alpha: true });
 
   // Monochrome / cool-silver palette buckets (16 levels, pure black background)
+  const PHONE_GLYPH_SCALE = 1.3; // tune: bigger = chunkier phone glyphs (start overlapping ~1.5)
   const BUCKETS = 16;
   const PALETTE = new Array(BUCKETS);
   for (let i = 0; i < BUCKETS; i++) {
@@ -1049,7 +1050,9 @@
     ctx.fillRect(0, 0, vw, vh);
 
     // Font size scales dynamically with camera zoom so characters stay razor-sharp during zoom
-    const fontSize = Math.max(5.5, CELL_H * scale * 1.13);
+    // Phones (tall screens): glyphs ~30% bigger. Every cell still drawn, so no detail lost;
+    // monospace glyphs are narrower than a cell, so the extra size mostly fills the gaps.
+    const fontSize = Math.max(5.5, CELL_H * scale * 1.13) * (vw < vh ? PHONE_GLYPH_SCALE : 1);
     ctx.font = `500 ${fontSize.toFixed(2)}px "SF Mono", "Menlo", "Consolas", "Liberation Mono", "Courier New", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
